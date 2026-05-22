@@ -1,0 +1,224 @@
+/**
+ * Sudoku Solver & Generator - Final Polished CSS
+ */
+
+/* --- VISUAL TOKENS --- */
+:root {
+    /* Color Palette */
+    --clr-primary: #1a237e;    /* Deep Navy: Prefilled */
+    --clr-accent: #3f51b5;     /* Indigo: Interactive */
+    --clr-success: #2e7d32;    /* Green: Solved */
+    --clr-danger: #d32f2f;     /* Red: Reset */
+    --clr-bg: #f5f7fa;         /* Light Gray Background */
+    --clr-card: #ffffff;       /* Pure White Cards */
+    
+    /* Layout Tokens */
+    --shadow-main: 0 10px 25px rgba(0, 0, 0, 0.05);
+    --radius-main: 16px;
+    --grid-clr: #333333;
+}
+
+/* --- GLOBAL STYLES --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--clr-bg);
+    color: #2c3e50;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* --- LAYOUT CONTAINERS --- */
+.main-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 600px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--clr-primary);
+}
+
+.subtitle {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* --- TOOLBAR --- */
+.toolbar {
+    background: var(--clr-card);
+    padding: 12px 25px;
+    border-radius: 50px;
+    box-shadow: var(--shadow-main);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 30px;
+}
+
+select {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid #edf2f7;
+    background-color: #f8fafc;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+}
+
+.btn-group {
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    padding: 8px 18px;
+    border: none;
+    border-radius: 25px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-primary { background: var(--clr-accent); color: white; }
+.btn-success { background: var(--clr-success); color: white; }
+.btn-outline { background: #fff; color: var(--clr-accent); border: 1px solid var(--clr-accent); }
+.btn-danger { background: #fff; color: var(--clr-danger); border: 1px solid #ddd; }
+
+.btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* --- SUDOKU GRID --- */
+.board-wrapper {
+    background: var(--clr-card);
+    padding: 25px;
+    border-radius: var(--radius-main);
+    box-shadow: var(--shadow-main);
+}
+
+#sudoku-board {
+    display: grid;
+    background-color: var(--grid-clr);
+    padding: 2px;
+    gap: 1px;
+    border: 2px solid var(--grid-clr);
+}
+
+/* Grid Dimension Handling */
+.grid-9x9 { grid-template-columns: repeat(9, 45px); grid-template-rows: repeat(9, 45px); }
+.grid-4x4 { grid-template-columns: repeat(4, 75px); grid-template-rows: repeat(4, 75px); }
+
+/* Subgrid Visual Borders */
+/* 9x9 Subgrids */
+.grid-9x9 .cell:nth-child(3n) { border-right: 2px solid var(--grid-clr); }
+.grid-9x9 .cell:nth-child(9n) { border-right: none; }
+.grid-9x9 .cell:nth-child(n+19):nth-child(-n+27),
+.grid-9x9 .cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid var(--grid-clr); }
+
+/* 4x4 Subgrids */
+.grid-4x4 .cell:nth-child(2n) { border-right: 3px solid var(--grid-clr); }
+.grid-4x4 .cell:nth-child(4n) { border-right: none; }
+.grid-4x4 .cell:nth-child(n+5):nth-child(-n+8) { border-bottom: 3px solid var(--grid-clr); }
+
+/* Cell Appearance */
+.cell {
+    width: 100%;
+    height: 100%;
+    background-color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.4rem;
+    font-weight: 500;
+    position: relative; /* For domain hints */
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.cell.active-cell {
+    background-color: #fff9c4; /* Light yellow for current focus */
+    box-shadow: inset 0 0 8px rgba(255, 235, 59, 0.5);
+    z-index: 10;
+}
+
+.cell.backtrack {
+    background-color: #ffcdd2 !important; /* Light red for backtracking */
+    animation: shake 0.3s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-2px); }
+    75% { transform: translateX(2px); }
+}
+
+/* Domain Hints */
+.domain-hints {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    font-size: 0.55rem;
+    color: var(--text-meta);
+    pointer-events: none;
+    opacity: 0.7;
+    line-height: 1;
+}
+
+.grid-4x4 .domain-hints {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    font-size: 0.65rem;
+}
+
+.domain-hint-val {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.grid-4x4 .cell { font-size: 2rem; }
+
+/* Cell State Highlighting */
+.cell.prefilled {
+    color: var(--clr-primary);
+    background-color: #f8fafc;
+    font-weight: 800;
+}
+
+.cell.solved {
+    color: var(--clr-success);
+    font-weight: 700;
+}
+
+/* --- FOOTER --- */
+footer {
+    margin-top: 40px;
+    color: #7f8c8d;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}

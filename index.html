@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sudoku Puzzle Solver - DAA Project</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="main-container">
+        <header>
+            <h1>Sudoku CSP Solver</h1>
+            <p class="subtitle">Constraint Satisfaction & Heuristic Optimization</p>
+        </header>
+
+        <nav class="toolbar">
+            <div class="controls">
+                <select id="grid-size" aria-label="Select Grid Size">
+                    <option value="9">9x9 Grid</option>
+                    <option value="4">4x4 Grid</option>
+                </select>
+            </div>
+            
+            <div class="btn-group">
+                <button id="generate-btn" class="btn btn-primary" title="Generate a new Sudoku puzzle">Generate</button>
+                <button id="visual-btn" class="btn btn-outline" title="Show step-by-step solving process">Visual Solve</button>
+                <button id="solve-btn" class="btn btn-success" title="Solve puzzle using CSP heuristics">Solve</button>
+                <button id="reset-btn" class="btn btn-danger" title="Clear current progress">Reset</button>
+            </div>
+        </nav>
+
+        <main class="board-wrapper">
+            <div id="sudoku-board" class="grid-9x9">
+                <!-- Grid dynamically populated by script.js -->
+            </div>
+        </main>
+
+        <footer>
+            <p>Interactive Sudoku Solver &bull; DAA Mini-Project</p>
+        </footer>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
